@@ -104,8 +104,8 @@ class Handler(BaseHTTPRequestHandler):
  def do_POST(self):
   try:
    length=int(self.headers['Content-Length']); limit=5600000 if self.path in ('/dataset_import','/restore','/backup_import') else 250000
-   if not 0<length<=limit:raise ValueError('Request too large');
-    x=json.loads(self.rfile.read(length)); date=x.get('date','2025-04-20'); wid=self.wid()
+   if not 0<length<=limit:raise ValueError('Request too large')
+   x=json.loads(self.rfile.read(length)); date=x.get('date','2025-04-20'); wid=self.wid()
    if date not in DATES:raise ValueError('Invalid snapshot')
    imported=import_workbook(x['workbook']) if self.path=='/dataset_import' else None
    with LOCK:
