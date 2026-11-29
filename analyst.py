@@ -7,7 +7,7 @@ def offline_answer(question, m, s, history=()):
     campaigns=[c for c in m['campaigns'] if c['id']!='unattributed']
     def money(v): return f'₹{v:,.2f}'
     def ratio(a,b): return f'{a/b:.1%}' if b else 'undefined (zero denominator)'
-    def result(msg,task=None): return {'answer':f'Local analyst · {m["date"]}\n{msg}', 'task':task, 'mode':'deterministic'}
+    def result(msg,task=None): return {'answer':f'Local analyst · {m["date"]} · {m.get("data_source","Original historical actuals")}\n{msg}', 'task':task, 'mode':'deterministic'}
     aliases={'paid social':['paid social','paid ads'],'creator partners':['creator','influencer'],'campus ambassadors':['ambassador'],'college partnerships':['college partner'],'student referrals':['referral'],'organic search':['organic'],'community groups':['community']}
     selected=[c for c in campaigns if c['name'].lower() in q or c['id'].lower() in q or any(a in q for a in aliases.get(c['name'].lower(),[]))]
     if not selected and history and re.search(r'\b(it|that|them|this|their)\b',q):
@@ -38,13 +38,13 @@ def offline_answer(question, m, s, history=()):
         elif 'ctr' in q or 'click-through' in q: num,den,label='clicks','impressions','CTR';descending=True
         elif 'show-up' in q or 'show up' in q: num,den,label='registered_attendees','registrations','show-up rate';descending=True
         else:num,den,label='marketing_spend_inr','attendees','cost per attributed attendee';descending=False
-        ranked=sorted([c for c in use if c[den]],key=lambda c:c[num]/c[den],reverse=descending)
+        ranked=sorted([c for c in use if c[den] and (descending or c[num]>0)],key=lambda c:c[num]/c[den],reverse=descending)
         if not ranked:return result('No eligible denominator for that comparison at this date.')
-        if 'worst' in q or 'least efficient' in q:ranked=ranked[::-1]
+        if 'worst' in q or 'least efficient' in q or 'highest cost' in q or 'most expensive' in q:ranked=ranked[::-1]
         lines=[]
         for c in ranked:
             val=ratio(c[num],c[den]) if descending else money(c[num]/c[den]); lines.append(f'{c["name"]}: {val} ({c[num]:,.0f} / {c[den]:,}); spend {money(c["marketing_spend_inr"])}; registrations {c["registrations"]:,}; attendees {c["attendees"]:,}.')
-        return result(label+' ranking (historical actuals):\n'+'\n'.join(lines)+'\nAttribution is descriptive; test incrementality before scaling.')
+        return result(label+' ranking (selected data):\n'+'\n'.join(lines)+'\nAttribution is descriptive; test incrementality before scaling.')
     if re.search(r'\b(target|goal|budget|spend|funnel|drop.off|attend\w*|registr\w*|conversion|walk.in|overview|summary|performance|show.up)\b',q):
         t=m['target'];return result(f'Identified {m["identified"]:,} / goal {t.get("identified_external_people_goal","unknown")}; registrations {m["registrations"]:,} / goal {t.get("registration_goal","unknown")}; verified external attendees {m["attendees"]:,} / goal {t.get("unique_external_visitors_goal","unknown")}. Registered show-up {ratio(m["registered_attendees"],m["registrations"])}; walk-ins {m["attendees"]-m["registered_attendees"]:,}. Actual spend {money(m["spend"])} / budget {money(t.get("marketing_budget_inr",0))}; overall attendance cost {money(m["spend"]/m["attendees"]) if m["attendees"] else "undefined"}.')
     return result('I cannot reliably interpret that question in local mode. Try a campaign name, CPA/CPR/CTR ranking, show-up, funnel, target, forecast, a two-campaign budget transfer, or a task proposal. Gemini enables broader language understanding when configured.')

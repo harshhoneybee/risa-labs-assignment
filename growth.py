@@ -1,5 +1,6 @@
 """Pure metrics and decision rules for CampusPulse v2."""
 import math,re
+from pilot import validate as validate_pilot,evidence
 def experiments():
  specs=[
  ('Campus squads','Cost per registration (INR)','lower',45,75,'Recruit 10 campuses; compare matched reps','Coach or replace inactive reps'),
@@ -7,7 +8,7 @@ def experiments():
  ('Club-to-club exchange','Registrations per club','higher',100,50,'Compare matched partner clubs','Shift to active clubs'),
  ('Intent retargeting','Cost per registration (INR)','lower',60,100,'Randomized holdout; cap frequency','Refresh creative or cap spend'),
  ('Creator pilot','Cost per registration (INR)','lower',50,100,'Unique codes and matched audience','Stop weak creators')]
- return [dict(name=n,metric=m,direction=d,scale=a,stop=b,hypothesis=h,action=act,status='Planned',observations=0,value=None,notes='') for n,m,d,a,b,h,act in specs]
+ return [dict(name=n,metric=m,direction=d,scale=a,stop=b,hypothesis=h,action=act,status='Planned',observations=0,value=None,notes='',pilot={}) for n,m,d,a,b,h,act in specs]
 def decision(e):
  if e['value'] is None or e['observations']<100:return 'Collect evidence'
  v=e['value']
@@ -29,7 +30,7 @@ def derived(m,s):
   cpa=ratio(c['marketing_spend_inr'],c['attendees']) if c['id']!='unattributed' and c['marketing_spend_inr']>0 else None
   show=ratio(c['registered_attendees'],c['registrations'])
   rows.append({'id':c['id'],'name':c['name'],'cpa':cpa,'cpr':ratio(c['marketing_spend_inr'],c['registrations']),'show_up':show,'attendees_per_rupee':ratio(c['attendees'],c['marketing_spend_inr']),'ctr':ratio(c['clicks'],c['impressions'])})
- return {'campaigns':rows,'registered_show_up':ratio(m['registered_attendees'],m['registrations']),'overall_cpa':ratio(m['spend'],m['attendees']),'plan_overlap':s['overlap'],'formula':'min(capacity, round(sum(reach × rate × show) × (1 − overlap)))','experiments':[{'name':e['name'],'decision':decision(e)} for e in s['experiments']]}
+ return {'campaigns':rows,'registered_show_up':ratio(m['registered_attendees'],m['registrations']),'overall_cpa':ratio(m['spend'],m['attendees']),'plan_overlap':s['overlap'],'formula':'min(capacity, round(sum(reach × rate × show) × (1 − overlap)))','experiments':[{'name':e['name'],'decision':decision(e),'pilot':evidence(e,decision(e))} for e in s['experiments']]}
 def restore_state(raw,base):
  """Validate a browser-owned recovery copy; reject unexpected structures."""
  if not isinstance(raw,dict):raise ValueError('Invalid backup')
@@ -46,5 +47,5 @@ def restore_state(raw,base):
   if not str(t.get('title','')).strip():continue
   base['tasks'].append({**{k:str(t.get(k,''))[:500] for k in ('title','owner','deadline')},'priority':t.get('priority') if t.get('priority') in ('High','Medium','Low') else 'Medium','status':t.get('status') if t.get('status') in ('To do','In progress','Done') else 'To do'})
  for e,r in zip(base['experiments'],raw.get('experiments',[])):
-  e['value']=None if r.get('value') is None else num(r['value'],0,10000000);e['observations']=int(num(r.get('observations',0),0,10000000));e['status']=r['status'] if r.get('status') in ('Planned','Running','Complete') else 'Planned';e['notes']=str(r.get('notes',''))[:500]
+  e['value']=None if r.get('value') is None else num(r['value'],0,10000000);e['observations']=int(num(r.get('observations',0),0,10000000));e['status']=r['status'] if r.get('status') in ('Planned','Running','Complete') else 'Planned';e['notes']=str(r.get('notes',''))[:500];e['pilot']=validate_pilot(r.get('pilot',{}))
  return base
