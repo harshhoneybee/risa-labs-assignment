@@ -1,5 +1,7 @@
-import zipfile,xml.etree.ElementTree as ET,datetime as dt,re
+import zipfile,xml.etree.ElementTree as ET,datetime as dt,re,collections,json
+from pathlib import Path
 N={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+SHEETS=['Read me','Field guide','Event','Targets','Campaigns','Daily Marketing','People','Interest and Engagement','Registrations','Registration History','Check-ins']
 DATE_FIELDS={'history_start','history_end','activity_date','event_starts_at','event_ends_at','effective_at','created_at','planned_start_at','planned_end_at','first_seen_at','occurred_at','registered_at'}
 def read_xlsx(path):
     out={}
@@ -35,13 +37,13 @@ def uniq(rows,key):
         if k in d and d[k]!=r: raise ValueError(f'Conflicting duplicate {key} {k}')
         d[k]=r
     return list(d.values())
-
 def snapshot(data,date='2025-04-20'):
     def eligible(sheet,key,when): return [r for r in uniq(data[sheet],key) if str(r[when])[:10]<=date]
     p={r['person_id']:r for r in eligible('People','person_id','first_seen_at') if r['person_type']=='external'}
     reg=[r for r in eligible('Registrations','registration_id','registered_at') if r['person_id'] in p]
     latest={}
     for r in sorted(eligible('Registration History','history_id','effective_at'),key=lambda r:(r['effective_at'],r['history_id'])): latest[r['registration_id']]=r
+    # Earliest acquisition registration per person; first check-in per person, credit earliest registration source when known.
     first={}
     for r in sorted(reg,key=lambda r:(r['registered_at'],r['registration_id'])): first.setdefault(r['person_id'],r)
     confirmed={r['person_id'] for r in reg if latest.get(r['registration_id'],{}).get('status')=='confirmed'}
@@ -60,3 +62,5 @@ def snapshot(data,date='2025-04-20'):
         m.update(id=cid,name=c.get('campaign_name','Unattributed'),owner=c.get('owner_name','Unassigned'),channel=c.get('channel','unknown'),identified=sum(r['first_campaign_id']==cid for r in p.values()) if cid!='unattributed' else sum(not r['first_campaign_id'] for r in p.values()),registrations=sum(source(pid)==cid for pid in first),confirmed=sum(source(pid)==cid for pid in confirmed),attendees=sum(source(pid)==cid for pid in att),registered_attendees=sum(source(pid)==cid for pid in att if pid in first))
         campaigns.append(m)
     return dict(date=date,identified=len(p),engaged=len(eng),registrations=len(first),confirmed=len(confirmed),attendees=len(att),registered_attendees=len(set(first)&set(att)),spend=sum(r['marketing_spend_inr'] for r in daily),target=target,campaigns=campaigns)
+if __name__=='__main__':
+ d=read_xlsx(Path(__file__).parent/'data/Attendee Dataset.xlsx'); print({k:len(v) for k,v in d.items()}); print(json.dumps(snapshot(d),indent=2)); print('statuses',collections.Counter(r['status'] for r in d['Registration History']));print('check',collections.Counter((r['result'],r['verification']) for r in d['Check-ins']))
