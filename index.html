@@ -73,12 +73,70 @@ footer{margin-top:62px;padding-top:25px}
 @media(max-width:760px){.shell{display:block}.side{gap:15px}.main{padding:22px 12px 36px}.hero{margin-bottom:22px}.sectionhead{margin:44px 0 16px;padding-top:20px;gap:9px}.grid,.twocol{gap:10px}.panel,.card{padding:14px}.barline{grid-template-columns:112px minmax(35px,1fr) 72px;gap:7px}.experimentgrid{gap:15px}.experiment{padding:16px}.experiment .thresholds{gap:6px}.experiment .thresholds div{padding:9px}.experiment .forms{gap:9px}.experiment .field{min-width:105px}.experiment textarea{min-height:80px}.calendar{width:330px;max-width:calc(100vw - 24px)}.day{height:35px}.theme-menu{width:175px}footer{margin-top:42px}}
 @media(max-width:390px){.card .number{overflow-wrap:anywhere}.top .controls{gap:4px}.datebutton{gap:6px}.experiment .thresholds div{padding:7px}.experiment .field{min-width:95px}}
 
+
+/* Reference-inspired appearance: blue/aqua atmosphere, neutral high-contrast surfaces. */
+:root[data-theme=light]{
+ --bg:#f1f5f7;--side:#f7fbffed;--panel:#fff;--panel2:#edf2f6;--line:#cdd9e1;
+ --fg:#18222b;--muted:#4c5c67;--teal:#007b70;--violet:#6952bd;--blue:#285ec4;
+ --amber:#98600a;--red:#b92948;--ink:#fff;
+ --canvas:linear-gradient(180deg,transparent 0%,#f1f6f9 100%),linear-gradient(105deg,#afcdf6 4%,#bfd9f7 44%,#87edf4 100%);
+ --header-surface:#f5fbffed;--control-surface:#ffffffde;--section-line:#667f9438;
+ --shadow:0 13px 32px #28486113;
+}
+:root[data-theme=dark]{
+ --bg:#141719;--side:#15191de8;--panel:#191919;--panel2:#252729;--line:#42474b;
+ --fg:#f4f6f7;--muted:#bac3ca;--teal:#65e7cf;--violet:#c2b0ff;--blue:#8dbaff;
+ --amber:#ffc875;--red:#ff909f;--ink:#101719;
+ --canvas:linear-gradient(180deg,transparent 0%,#202426 100%),linear-gradient(110deg,#607591 0%,#50637b 43%,#367d84 100%);
+ --header-surface:#1a2024ed;--control-surface:#22272be8;--section-line:#e3edf44d;
+ --shadow:0 14px 35px #0005;
+}
+body{background-color:var(--bg);background-image:var(--canvas);background-repeat:no-repeat;background-size:cover;background-attachment:fixed}
+.side,.top{background:var(--side);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top{background:var(--header-surface)}
+:root[data-theme=dark] .panel,:root[data-theme=dark] .card{background:linear-gradient(150deg,#1d1d1d 0%,#191919 100%)}
+:root[data-theme=dark] .experiment{background:#191919}
+:root[data-theme=light] .panel,:root[data-theme=light] .card,:root[data-theme=light] .experiment{background:linear-gradient(155deg,#ffffff 0%,#fafcfd 100%)}
+.sectionhead{border-top-color:var(--section-line)}
+:root[data-theme=dark] .hero p,:root[data-theme=dark] .sectionhead p,:root[data-theme=dark] footer>span{color:#f1f6f8}
+:root[data-theme=dark] .hero .eyebrow{color:#c7fff2}
+:root[data-theme=light] .hero p,:root[data-theme=light] .sectionhead p{color:#344c59}
+:root[data-theme=light] .sectionhead>.chip{background:#ffffffc9}
+:root[data-theme=dark] .sectionhead>.chip{background:#191919}
+:root[data-theme=dark] .stamp{background:#191919}
+:root[data-theme=light] .stamp{background:#ffffffde}
+.top .crumb{min-width:0;flex:1 1 auto}
+.top .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 1 615px;width:100%;max-width:615px;align-items:stretch;margin-left:auto}
+.top .controls>.themewrap,.top .controls>.datewrap{min-width:0;width:100%}
+.top .controls .header-action{width:100%;min-width:0;height:58px;padding:0 13px!important;display:flex;justify-content:center;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;background:var(--control-surface);color:var(--fg);font-weight:600;box-shadow:0 3px 10px #0000000d;white-space:nowrap}
+.top .controls .header-action:hover,.top .controls .header-action[aria-expanded=true]{border-color:var(--teal);background:var(--panel2);color:var(--fg)}
+.top .controls .theme-toggle{color:var(--fg)}
+.top .controls .datebutton{text-align:left;gap:9px}
+.top .controls .datebutton>span:nth-child(2){min-width:0}
+.top .controls .datebutton small{font-size:11.6px;white-space:normal;line-height:1.15;margin-bottom:3px}
+.top .controls .datebutton b{font-size:16.2px;white-space:nowrap;line-height:1.2}
+.top .controls .header-action svg{flex:none}
+.top .theme-menu{right:auto;left:0}
+@media(max-width:1120px){.top .crumb{display:none}.top .controls{flex:0 1 615px;max-width:615px}}
+@media(max-width:760px){
+ .top .controls{width:100%;max-width:none;flex:1 1 auto;gap:7px}
+ .top .controls .header-action{height:56px;padding:0 7px!important;gap:5px}
+ .top .controls .datebutton{justify-content:center;text-align:center}
+ .top .controls .datebutton>span:first-child,.top .controls .datebutton>span:last-child{display:none}
+ .top .controls .datebutton small{font-size:9.8px;line-height:1.15}
+ .top .controls .datebutton b{font-size:13.9px}
+ .top .controls #export{font-size:14px}
+ .top .calendar{left:50%;right:auto;transform:translateX(-50%)}
+ .top .theme-menu{left:0;right:auto}
+}
+@media(max-width:360px){.top .controls{gap:5px}.top .controls .datebutton b{font-size:12px}.top .controls .datebutton small{font-size:9px}.top .controls #export{font-size:12px;gap:4px}}
+
 </style></head>
 <body>
 <div class="shell"><aside class="side"><div class="brand"><div class="logo">↗</div><div><strong>CampusPulse<span style="color:var(--teal)"> AI</span></strong><small>Growth Intelligence</small></div></div>
 <div><div class="navlabel">Workspace</div><nav class="nav" aria-label="Workspace navigation"><a href="#overview" class="active"><span>◫</span>Overview</a><a href="#campaigns"><span>◉</span>Campaigns</a><a href="#planner"><span>↗</span>Growth Lab</a><a href="#experiments"><span>◇</span>Experiments</a><a href="#execution"><span>☷</span>Execution</a><a href="#copilot"><span>✳</span>AI Copilot</a></nav></div>
 <div class="sidebottom"><div class="eyebrow">Challenge A</div><h3 style="margin-top:7px">Bengaluru 2026+</h3><p class="muted">Synthetic historical source · next-edition planning sandbox.</p><p><span class="dot"></span> Workspace recovery enabled when browser storage is available.</p></div></aside>
-<div class="workspace"><header class="top"><div class="crumb">Festival Growth OS &nbsp; / &nbsp; <b>Command center</b></div><div class="controls"><div class="datewrap"><button id="dateToggle" class="btn datebutton" aria-expanded="false" aria-controls="calendar"><span aria-hidden="true">▦</span><span><small>Historical snapshot · IST</small><b id="dateLabel">20 Apr 2025</b></span><span aria-hidden="true">⌄</span></button><div class="calendar" id="calendar" hidden><div class="monthbar"><button id="prevMonth" class="btn small" aria-label="Previous month">‹</button><h3 id="monthTitle"></h3><button id="nextMonth" class="btn small" aria-label="Next month">›</button></div><div class="days" id="days"></div><div class="legend"><span><i class="dot violet"></i>Festival dates</span><span><i class="dot amber"></i>Budget revision</span></div><div class="quickdates"><button class="btn" data-date="2025-01-15">Launch</button><button class="btn" data-date="2025-03-14">Before revision</button><button class="btn" data-date="2025-03-15">Revised budget</button><button class="btn" data-date="2025-04-20">Final snapshot</button></div><p class="muted" style="font-size:11.6px;margin-top:10px">Available: 15 Jan – 20 Apr 2025</p></div></div><div class="themewrap"><button type="button" id="themeToggle" class="btn theme-toggle" aria-label="Appearance settings" aria-expanded="false" aria-controls="themeMenu" title="Appearance settings"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="m10.1 2-.5 2.5-1.5.6-2.2-1.4-2.2 2.2 1.4 2.2-.6 1.5-2.5.5v3.8l2.5.5.6 1.5-1.4 2.2 2.2 2.2 2.2-1.4 1.5.6.5 2.5h3.8l.5-2.5 1.5-.6 2.2 1.4 2.2-2.2-1.4-2.2.6-1.5 2.5-.5v-3.8l-2.5-.5-.6-1.5 1.4-2.2-2.2-2.2-2.2 1.4-1.5-.6-.5-2.5h-3.8Zm1.9 5.8a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4Z" fill-rule="evenodd"/></svg></button><div id="themeMenu" class="theme-menu" hidden role="group" aria-label="Color theme"><button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Light</span><svg class="theme-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.7 15.4A9 9 0 0 1 8.6 3.3 9.1 9.1 0 1 0 20.7 15.4Z"/></svg><span>Dark</span><svg class="theme-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-theme-choice="auto" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg><span>Auto</span><svg class="theme-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div></div><button id="export" class="btn" title="Download current metrics as CSV">↓ <span class="desktoponly">Export</span></button></div></header>
+<div class="workspace"><header class="top"><div class="crumb">Festival Growth OS &nbsp; / &nbsp; <b>Command center</b></div><div class="controls"><div class="themewrap"><button type="button" id="themeToggle" class="btn theme-toggle header-action" aria-label="Appearance settings" aria-expanded="false" aria-controls="themeMenu" title="Appearance settings"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="m10.1 2-.5 2.5-1.5.6-2.2-1.4-2.2 2.2 1.4 2.2-.6 1.5-2.5.5v3.8l2.5.5.6 1.5-1.4 2.2 2.2 2.2 2.2-1.4 1.5.6.5 2.5h3.8l.5-2.5 1.5-.6 2.2 1.4 2.2-2.2-1.4-2.2.6-1.5 2.5-.5v-3.8l-2.5-.5-.6-1.5 1.4-2.2-2.2-2.2-2.2 1.4-1.5-.6-.5-2.5h-3.8Zm1.9 5.8a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4Z" fill-rule="evenodd"/></svg></button><div id="themeMenu" class="theme-menu" hidden role="group" aria-label="Color theme"><button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Light</span><svg class="theme-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.7 15.4A9 9 0 0 1 8.6 3.3 9.1 9.1 0 1 0 20.7 15.4Z"/></svg><span>Dark</span><svg class="theme-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-theme-choice="auto" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg><span>Auto</span><svg class="theme-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div></div><div class="datewrap"><button id="dateToggle" class="btn datebutton header-action" aria-expanded="false" aria-controls="calendar"><span aria-hidden="true">▦</span><span><small>Historical snapshot · IST</small><b id="dateLabel">20 Apr 2025</b></span><span aria-hidden="true">⌄</span></button><div class="calendar" id="calendar" hidden><div class="monthbar"><button id="prevMonth" class="btn small" aria-label="Previous month">‹</button><h3 id="monthTitle"></h3><button id="nextMonth" class="btn small" aria-label="Next month">›</button></div><div class="days" id="days"></div><div class="legend"><span><i class="dot violet"></i>Festival dates</span><span><i class="dot amber"></i>Budget revision</span></div><div class="quickdates"><button class="btn" data-date="2025-01-15">Launch</button><button class="btn" data-date="2025-03-14">Before revision</button><button class="btn" data-date="2025-03-15">Revised budget</button><button class="btn" data-date="2025-04-20">Final snapshot</button></div><p class="muted" style="font-size:11.6px;margin-top:10px">Available: 15 Jan – 20 Apr 2025</p></div></div><button id="export" class="btn header-action" aria-label="Export current metrics as CSV" title="Download current metrics as CSV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Export</span></button></div></header>
 <main class="main">
 <div id="overview" class="hero"><div><div class="eyebrow">North star / verified external attendance</div><h1>Growth Overview</h1><p>Track verified outcomes, discover inefficient acquisition, and turn evidence into the next experiment.</p></div><div class="stamp"><small>DATA MODE</small><b><span class="dot"></span> Historical actuals</b><small id="snapshotLabel">20 Apr 2025</small></div></div>
 <div class="grid" id="overviewCards" aria-live="polite"></div>
