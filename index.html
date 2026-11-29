@@ -192,7 +192,7 @@ function closeCal(){$('calendar').hidden=true;$('dateToggle').setAttribute('aria
 function calendar(){let y=view.getUTCFullYear(),mo=view.getUTCMonth(),first=new Date(Date.UTC(y,mo,1)),count=new Date(Date.UTC(y,mo+1,0)).getUTCDate();$('monthTitle').textContent=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);$('prevMonth').disabled=mo===0;$('nextMonth').disabled=mo===3;let h=['M','T','W','T','F','S','S'].map(x=>'<div class="weekday">'+x+'</div>').join('');for(let i=0;i<(first.getUTCDay()+6)%7;i++)h+='<span></span>';for(let d=1;d<=count;d++){let iso=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),classes='day'+(iso===selected?' selected':'')+(['2025-04-12','2025-04-13'].includes(iso)?' event':'')+(iso==='2025-03-15'?' revision':'');h+='<button class="'+classes+'" data-date="'+iso+'" aria-label="'+dateText(iso)+'" aria-pressed="'+(iso===selected)+'" '+(iso<MIN||iso>MAX?'disabled':'')+'>'+d+'</button>'}$('days').innerHTML=h}
 $('dateToggle').onclick=()=>{if(!$('calendar').hidden){closeCal();return}view=new Date(selected+'T00:00:00Z');view.setUTCDate(1);calendar();$('calendar').hidden=false;$('dateToggle').setAttribute('aria-expanded','true');$('days').querySelector('.selected')?.focus()};
 $('prevMonth').onclick=()=>{view.setUTCMonth(view.getUTCMonth()-1);calendar()};$('nextMonth').onclick=()=>{view.setUTCMonth(view.getUTCMonth()+1);calendar()};$('calendar').onclick=e=>{let b=e.target.closest('[data-date]');if(b&&!b.disabled){selected=b.dataset.date;write(sessionStorage,'date',selected);closeCal();$('dateToggle').focus();update()}};document.addEventListener('click',e=>{if(!e.target.closest('.datewrap'))closeCal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('calendar').hidden){closeCal();$('dateToggle').focus()}});
-const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');
+function localTimeTheme(now=new Date()){const hour=now.getHours();return hour>=6&&hour<18?'light':'dark'}
 const validTheme=v=>['light','dark','auto'].includes(v);
 let themeMode=read(localStorage,'theme-mode',read(localStorage,'theme','dark'));
 if(!validTheme(themeMode))themeMode='dark';
@@ -201,7 +201,7 @@ const availableThemes=()=>themeOptions.filter(b=>!b.hidden);
 function theme(v){
  if(!validTheme(v))return;
  themeMode=v;
- const effective=v==='auto'?(themeMedia.matches?'dark':'light'):v;
+ const effective=v==='auto'?localTimeTheme():v;
  document.documentElement.dataset.theme=effective;
  document.documentElement.dataset.themeMode=v;
  write(localStorage,'theme-mode',v);
@@ -214,14 +214,18 @@ function theme(v){
  const current=themeOptions.find(b=>b.dataset.themeChoice===v);
  const glyph=current?.querySelector('svg')?.cloneNode(true);
  if(glyph)toggle.replaceChildren(glyph);
- const label=v==='auto'?'Auto ('+effective+')':v==='dark'?'Dark':'Light';
+ const label=v==='auto'?'Auto ('+effective+', 6 AM–6 PM light)':v==='dark'?'Dark':'Light';
  toggle.title='Appearance: '+label;
  toggle.setAttribute('aria-label','Appearance: '+label+'. Change theme');
 }
 function closeTheme(focus=false){$('themeMenu').hidden=true;$('themeToggle').setAttribute('aria-expanded','false');if(focus)$('themeToggle').focus()}
 theme(themeMode);
-const onSystemTheme=()=>{if(themeMode==='auto')theme('auto')};
-if(themeMedia.addEventListener)themeMedia.addEventListener('change',onSystemTheme);else if(themeMedia.addListener)themeMedia.addListener(onSystemTheme);
+// Check local time regularly and immediately after a suspended tab is restored.
+function syncAutoTheme(){if(themeMode==='auto'&&document.documentElement.dataset.theme!==localTimeTheme())theme('auto')}
+window.setInterval(syncAutoTheme,1000);
+window.addEventListener('focus',syncAutoTheme);
+window.addEventListener('pageshow',syncAutoTheme);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAutoTheme()});
 $('themeToggle').onclick=()=>{
  if(!$('themeMenu').hidden){closeTheme();return}
  closeCal();$('themeMenu').hidden=false;$('themeToggle').setAttribute('aria-expanded','true');
