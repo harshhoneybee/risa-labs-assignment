@@ -1,5 +1,5 @@
 """Pure metrics and decision rules for CampusPulse v2."""
-import math
+import math,re
 def experiments():
  specs=[
  ('Campus squads','Cost per registration (INR)','lower',45,75,'Recruit 10 campuses; compare matched reps','Coach or replace inactive reps'),
@@ -19,7 +19,7 @@ def transfer(m,source,destination,amount):
  if source==destination or source not in rows or destination not in rows:return fail('Choose two different attributed campaigns.')
  a,b=rows[source],rows[destination]
  if not math.isfinite(amount) or amount<=0 or amount>a['scenario_spend']:return fail('Amount must be positive and within source scenario spend.')
- if m['date']<'2025-04-13' or not a['marketing_spend_inr'] or not b['marketing_spend_inr']:return fail('Complete event attendance and positive spend are required for historical efficiency.')
+ if m['date']<'2025-04-13' or a['marketing_spend_inr']<=0 or b['marketing_spend_inr']<=0:return fail('Complete event attendance and positive spend are required for historical efficiency.')
  lost=amount*a['attendees']/a['marketing_spend_inr'];gained=amount*b['attendees']/b['marketing_spend_inr']
  return {'valid':True,'source':source,'destination':destination,'amount':amount,'source_name':a['name'],'destination_name':b['name'],'lost':lost,'gained':gained,'net':gained-lost,'source_actual_spend':a['marketing_spend_inr'],'destination_actual_spend':b['marketing_spend_inr'],'source_new_spend':a['scenario_spend']-amount,'destination_new_spend':b['scenario_spend']+amount,'assumption':'Constant historical average attributed visitors per rupee; no saturation, overlap or causal lift. Does not alter the next-edition plan.'}
 def derived(m,s):
@@ -41,7 +41,7 @@ def restore_state(raw,base):
  for p,r in zip(base['plans'],raw['plans']):
   for k in ('budget','reach','rate','show'):p[k]=num(r[k],0,1 if k in ('rate','show') else 10000000)
  base['overlap']=num(raw['overlap'],0,.95);base['capacity']=int(num(raw['capacity'],1,100000))
- base['adjustments']={k:num(v,-10000000,10000000) for k,v in raw.get('adjustments',{}).items() if k in ('C01','C02','C03','C04','C05','C06','C07','unattributed')}
+ base['adjustments']={k:num(v,-10000000,10000000) for k,v in raw.get('adjustments',{}).items() if re.fullmatch(r'[A-Za-z0-9_-]{1,40}',str(k))}
  for t in raw.get('tasks',[])[:200]:
   if not str(t.get('title','')).strip():continue
   base['tasks'].append({**{k:str(t.get(k,''))[:500] for k in ('title','owner','deadline')},'priority':t.get('priority') if t.get('priority') in ('High','Medium','Low') else 'Medium','status':t.get('status') if t.get('status') in ('To do','In progress','Done') else 'To do'})
