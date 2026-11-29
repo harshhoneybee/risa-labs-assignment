@@ -1,5 +1,6 @@
 """Deterministic, data-grounded fallback; not a generative AI model."""
 import re
+from growth import transfer
 
 def offline_answer(question, m, s, history=()):
     q=question.lower().strip()
@@ -20,14 +21,13 @@ def offline_answer(question, m, s, history=()):
         if not selected:return result('There is no campaign with nonzero attributed attendance in this snapshot. Select a campaign to investigate.')
         c=selected[0];title='Investigate acquisition efficiency: '+c['name']
         return result('Proposed task; no change has been saved. Check spend, attributed registrations and attendance; validate a test before reallocating budget.',{'title':title,'owner':c['owner'],'deadline':'','status':'To do'})
-    if re.search(r'\b(move|shift|reallocat\w*|transfer)\b',q) and len(selected)==2:
+    if re.search(r'\b(move\w*|shift\w*|reallocat\w*|transfer\w*)\b',q) and len(selected)==2:
         match=re.search(r'(?:₹|inr|rs\.?|rupees)?\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lac)?',q)
         if not match:return result('Specify the amount and two campaigns in the order from source to destination.')
         amount=float(match[1].replace(',',''))*({'k':1000,'lakh':100000,'lac':100000}.get(match[2],1)); ordered=sorted(selected,key=lambda c:min([q.find(a) for a in [c['name'].lower(),*aliases.get(c['name'].lower(),[])] if a in q] or [9999])); a,b=ordered
-        if not all(c['marketing_spend_inr']>0 for c in (a,b)):return result('Historical spend is zero for one campaign; the efficiency estimate is unavailable.')
-        if amount>a['scenario_spend']:return result('The transfer exceeds the source campaign scenario spend.')
-        delta=amount*(b['attendees']/b['marketing_spend_inr']-a['attendees']/a['marketing_spend_inr'])
-        return result(f'{money(amount)} from {a["name"]} to {b["name"]}: modeled net {delta:+,.0f} attendees using historical average attributed attendees per rupee. Assumes constant marginal efficiency, no overlap or saturation. Not a causal estimate; nothing has been changed.')
+        v=transfer(m,a['id'],b['id'],amount)
+        if not v['valid']:return result(v['reason'])
+        return result(f'{money(amount)} from {a["name"]} to {b["name"]}: {v["gained"]:.2f} modeled visitors gained minus {v["lost"]:.2f} lost = {v["net"]:+.2f} net. Revised scenario spends {money(v["source_new_spend"])} and {money(v["destination_new_spend"])}. {v["assumption"]} No changes saved.')
     if re.search(r'forecast|project|stretch|base case|scenario|plan budget|capacity|overlap',q):
         p=m['plan'];return result(f'Forward plan: {p["registrations"]:,} modeled registrations and {p["attendees"]:,} projected attendees; budget {money(p["budget"])}; capacity {p["capacity"]:,}; overlap assumption {s["overlap"]:.0%}. Historical scenario-adjusted spend {money(m["scenario_spend"])}. These are assumptions, not measured outcomes.')
     if 'task' in q:
